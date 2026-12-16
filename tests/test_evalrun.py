@@ -48,6 +48,20 @@ class CaseLoadingTest(unittest.TestCase):
             with self.assertRaises(CaseError):
                 load_cases(path)
 
+    def test_rejects_empty_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'empty.ini'
+            path.write_text('', encoding='utf-8')
+            with self.assertRaises(CaseError):
+                load_cases(path)
+
+    def test_rejects_blank_prompt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'blank.ini'
+            path.write_text('[blank]\nprompt =   \nexpected = value\nstub = value\n', encoding='utf-8')
+            with self.assertRaises(CaseError):
+                load_cases(path)
+
 
 class ScoringTest(unittest.TestCase):
     def test_exact_match(self):
